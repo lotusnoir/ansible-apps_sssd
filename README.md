@@ -67,6 +67,7 @@ See [variables](/defaults/main.yml) for the full list with raw defaults.
 | `sssd_svc_start` | `true` | Enable, start and restart the service. When false, the role never starts it. |
 | `sssd_umask` | `027` | Debian family: umask for `pam_mkhomedir` and `pam_umask`. |
 | `sssd_create_homedir` | `true` | Create the home directory at first login (`pam_mkhomedir`, or `with-mkhomedir` feature of authselect). |
+| `sssd_manage_pam` | `true` | Configure PAM: `common-session` on the Debian family, authselect on the RedHat family. Set it to false when another role does it, for example `ansible-system_pam`: `sssd_create_homedir`, `sssd_umask` and `sssd_change_umask` are then ignored. |
 | `sssd_change_umask` | `false` | Debian family: set `sssd_umask` for all sessions with `pam_umask`. |
 | `sssd_svc_socket_disable` | `[]` | `sssd-*.socket` units to disable, for services listed in the `services` option of sssd.conf. |
 | `sssd_svc_override` | `true` | Install a systemd override for sssd. Setting it back to false does not remove it. |
@@ -94,6 +95,8 @@ Internal variables: `sssd_pkg`, packages to install (`vars/debian.yml`, `vars/re
 > On Debian 13, sudo stops working when nsswitch.conf uses `sss` for sudoers while sssd is not running. The role adds it only if `sssd_conf_sssd` mentions the `sudo` service, once sssd is started, but the same happens later if sssd is stopped or its configuration is wrong: keep a root access which does not depend on sudo.
 >
 > On RedHat-family systems, another authselect profile is replaced by `sssd`; the features already enabled in the `sssd` profile are kept.
+>
+> With `sssd_manage_pam: false` on RedHat-family systems, the role no longer configures PAM nor `nsswitch.conf`, both written by authselect: another tool, for example the FreeIPA client, must have done it.
 >
 
 ## Generated files layout

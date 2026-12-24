@@ -4,6 +4,10 @@ sssd_unset_apparmor: false
 sssd_svc_start: true
 sssd_umask: "027"
 
+# false when another role manages PAM (ansible-system_pam): authselect and /etc/pam.d are left untouched,
+# sssd_create_homedir, sssd_umask and sssd_change_umask are then ignored
+sssd_manage_pam: true
+
 ## Debian only
 sssd_create_homedir: true
 sssd_change_umask: false

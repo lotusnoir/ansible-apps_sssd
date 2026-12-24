@@ -7,6 +7,7 @@
     insertbefore: "^session(.*)default"
     state: present
   when:
+    - sssd_manage_pam | bool
     - sssd_create_homedir is defined
     - sssd_create_homedir|bool
   notify: Restart sssd
@@ -19,6 +20,7 @@
     line: "session    optional     pam_umask.so umask={{ sssd_umask }}"
     state: present
   when:
+    - sssd_manage_pam | bool
     - sssd_change_umask is defined
     - sssd_change_umask | bool
   notify: Restart sssd

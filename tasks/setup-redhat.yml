@@ -16,13 +16,16 @@
   changed_when: false
   failed_when: false
   check_mode: false
+  when: sssd_manage_pam | bool
 
 # --force also replaces a configuration not managed by authselect
 - name: "REDHAT | Select sssd profile"
   ansible.builtin.command: "authselect select sssd {{ _sssd_authselect_features | join(' ') }} --force"
   changed_when: true
   notify: Restart sssd
-  when: (__sssd_authselect.stdout | default('', true)).split()[:1] != ['sssd']
+  when:
+    - sssd_manage_pam | bool
+    - (__sssd_authselect.stdout | default('', true)).split()[:1] != ['sssd']
 
 # The other features of the profile (faillock...) are kept
 - name: "REDHAT | Enable missing features of the sssd profile"
@@ -30,7 +33,9 @@
   loop: "{{ _sssd_authselect_features | difference((__sssd_authselect.stdout | default('', true)).split()) }}"
   changed_when: true
   notify: Restart sssd
-  when: (__sssd_authselect.stdout | default('', true)).split()[:1] == ['sssd']
+  when:
+    - sssd_manage_pam | bool
+    - (__sssd_authselect.stdout | default('', true)).split()[:1] == ['sssd']
 
 - name: "REDHAT | Clear sssd Cache"
   ansible.builtin.command: "sss_cache -E"
@@ -44,7 +49,9 @@
     line: "sudoers:    files sss"
     state: present
   notify: Authselect apply-changes
-  when: ansible_facts.distribution_major_version | int < 10
+  when:
+    - sssd_manage_pam | bool
+    - ansible_facts.distribution_major_version | int < 10
 
 - name: "REDHAT | Enable and start oddjobd"
   ansible.builtin.service:
